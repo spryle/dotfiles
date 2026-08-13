@@ -32,5 +32,10 @@ if [[ -d etc/keyd ]]; then
     sudo systemctl restart keyd
 fi
 
+if [[ -d etc/sysctl.d ]]; then
+    echo "[system] applying sysctl settings"
+    sudo sysctl --system >/dev/null
+    printf '  vm.swappiness = %s\n' "$(cat /proc/sys/vm/swappiness)"
+fi
 
 echo "[system] done"
