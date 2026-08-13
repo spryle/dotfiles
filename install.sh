@@ -37,6 +37,19 @@ if ! grep -qF "$BASHRC_MARKER" "$HOME/.bashrc"; then
     printf '\n%s\n' "$BASHRC_BLOCK" >> "$HOME/.bashrc"
 fi
 
+# ~/.config/hypr/hyprland.conf is Omarchy's own file, not a stow package, and it
+# only sources a fixed list of personal configs. Append our extras idempotently
+# so they survive a fresh install.
+HYPRLAND_CONF="$HOME/.config/hypr/hyprland.conf"
+if [[ -f "$HYPRLAND_CONF" ]]; then
+    for conf in envs.conf windows.conf; do
+        line="source = ~/.config/hypr/$conf"
+        if ! grep -qF "$line" "$HYPRLAND_CONF"; then
+            echo "[install] sourcing $conf from hyprland.conf"
+            printf '\n%s\n' "$line" >> "$HYPRLAND_CONF"
+        fi
+    done
+fi
 
 # Symlink vendored wallpapers into each Omarchy theme's user-backgrounds folder
 # (display name matches `omarchy theme list` — dir name title-cased with spaces).
