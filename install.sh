@@ -30,12 +30,13 @@ if [[ ! -f "$CHROMIUM_FLAGS" ]]; then
     cp "$CHROMIUM_FLAGS.example" "$CHROMIUM_FLAGS"
 fi
 
-stow --target="$HOME" --restow git bashmarks bash chromium elephant hypr omarchy starship ssh waybar
+stow --target="$HOME" --restow applications git bashmarks bash chromium elephant hypr omarchy starship ssh waybar
 
 if ! grep -qF "$BASHRC_MARKER" "$HOME/.bashrc"; then
     echo "[install] adding personal-additions block to ~/.bashrc"
     printf '\n%s\n' "$BASHRC_BLOCK" >> "$HOME/.bashrc"
 fi
+
 
 # Symlink vendored wallpapers into each Omarchy theme's user-backgrounds folder
 # (display name matches `omarchy theme list` — dir name title-cased with spaces).

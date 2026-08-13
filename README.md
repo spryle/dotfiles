@@ -17,6 +17,7 @@ cd ~/Projects/dotfiles
 
 | Package | Lands at | Purpose |
 |---|---|---|
+| `applications/` | `~/.local/share/applications/` | Extra desktop entries for the Walker launcher — `battlenet.desktop` launches Lutris's Battle.net install directly (`lutris:rungame/battlenet`) |
 | `git/` | `~/.config/git/{config,ignore}` | Identity + aliases, merged with Omarchy's defaults (XDG path, no `~/.gitconfig`) |
 | `bashmarks/` | `~/.local/bin/bashmarks.sh` | Directory bookmarks — `s name`, `g name`, `p name`, `d name`, `l` |
 | `bash/` | `~/.config/bash/aliases.sh` | Personal shell aliases (`p='pnpm'`, …) |

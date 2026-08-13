@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Battle.net
+GenericName=Game Launcher
+Comment=Blizzard launcher, run through Lutris under wine
+# Slug rather than lutris:rungameid/1 — the numeric id shifts if the Lutris
+# library is rebuilt, the slug does not. Check with `lutris -l`.
+Exec=lutris lutris:rungame/battlenet
+# Installed by Lutris at
+# ~/.local/share/icons/hicolor/128x128/apps/lutris_battlenet.png
+Icon=lutris_battlenet
+Terminal=false
+StartupNotify=true
+Categories=Game;
+Keywords=blizzard;battlenet;wow;warcraft;lutris;wine;games;
