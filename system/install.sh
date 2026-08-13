@@ -19,4 +19,18 @@ if [[ -d etc/systemd/resolved.conf.d ]]; then
     sudo systemctl restart systemd-resolved
 fi
 
+if [[ -d etc/keyd ]]; then
+    if ! command -v keyd >/dev/null 2>&1; then
+        echo "[system] keyd not found, installing via pacman"
+        sudo pacman -S --needed --noconfirm keyd
+    fi
+    # Catch syntax errors before the restart — a config keyd rejects would
+    # silently leave the device unmapped.
+    keyd check etc/keyd/*.conf
+    echo "[system] enabling and restarting keyd"
+    sudo systemctl enable keyd
+    sudo systemctl restart keyd
+fi
+
+
 echo "[system] done"

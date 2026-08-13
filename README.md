@@ -60,6 +60,7 @@ When forking an Omarchy default, copy the current template (from `~/.local/share
 Idempotent — re-run after pulling new commits. Currently installs:
 
 - `etc/systemd/resolved.conf.d/dns.conf` — route DNS through Cloudflare + Quad9 (via `Domains=~.` so it overrides DHCP-pushed resolvers on every link), bypassing ISP-level DNS filtering. See the file header for the rationale.
+- `etc/keyd/tartarus.conf` — remaps the Razer Tartarus Pro keypad, without any Razer software. Digits `1`-`0` across the top two rows, `NUMPAD1`-`NUMPAD9` below (distinct from the digits and unbound by default in most games, so everything can be bound in-game without clashes), `Tab` on the round thumb button. Scoped to the keypad's USB id (`1532:0244`), so the Blade's own keyboard (`1532:0252`) is untouched. Installs `keyd` via pacman if missing, validates the config, then enables the service. See the file header for the full before/after layout.
 
 ## Per-host notes
 
