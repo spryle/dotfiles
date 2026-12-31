@@ -39,6 +39,7 @@ Each top-level folder (except `wallpapers/`, `hosts/`, `system/`, and `notes/`) 
 - appends a personal-additions block to Omarchy's `~/.bashrc` (sourcing bashmarks + aliases, plus `unalias g d` so bashmarks wins over Omarchy's `git`/`docker` aliases)
 - moves Omarchy's stock `hypr/*.lua` files aside so stow can link ours
 - sets the screensaver and lock timeouts in Omarchy's `shell.json`
+- makes sure `--disable-pinch` is in both `chromium-flags.conf` and `chrome-flags.conf` (each browser reads only its own)
 - fans the wallpaper out into every Omarchy theme's user-backgrounds folder
 
 ## Adding a new config

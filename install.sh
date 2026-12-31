@@ -65,6 +65,16 @@ if [[ -f "$SHELL_JSON" ]]; then
     fi
 fi
 
+# Disable pinch-to-zoom in both browsers: the touchpad triggers it on scroll.
+# Each reads its own flags file, and Omarchy edits both, so append if missing.
+# The leading newline guards against a last line without one.
+for flags in chromium-flags.conf chrome-flags.conf; do
+    if ! grep -qxF -- '--disable-pinch' "$HOME/.config/$flags" 2>/dev/null; then
+        echo "[install] disabling pinch-to-zoom in $flags"
+        printf '\n%s\n' '--disable-pinch' >> "$HOME/.config/$flags"
+    fi
+done
+
 # Symlink vendored wallpapers into each Omarchy theme's user-backgrounds folder
 # (named after the theme's directory, e.g. tokyo-night).
 WALLPAPER_SRC="$DOTFILES_DIR/wallpapers/legacy-mountains.png"
