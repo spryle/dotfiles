@@ -1,6 +1,6 @@
 # dotfiles
 
-Personal dotfiles for [Omarchy](https://omarchy.org/) (Arch Linux + Hyprland), managed with [GNU Stow](https://www.gnu.org/software/stow/) and a small idempotent `install.sh`.
+Personal dotfiles for [Omarchy](https://omarchy.org/) 4 (Arch Linux + Hyprland), managed with [GNU Stow](https://www.gnu.org/software/stow/) and a small idempotent `install.sh`.
 
 ## Quick start
 
@@ -17,17 +17,15 @@ cd ~/Projects/dotfiles
 
 | Package | Lands at | Purpose |
 |---|---|---|
-| `applications/` | `~/.local/share/applications/` | Extra desktop entries for the Walker launcher — `battlenet.desktop` launches Lutris's Battle.net install directly (`lutris:rungame/battlenet`) |
+| `applications/` | `~/.local/share/applications/` | Extra desktop entries for the app launcher — `battlenet.desktop` launches Lutris's Battle.net install directly (`lutris:rungame/battlenet`) |
 | `git/` | `~/.config/git/{config,ignore}` | Identity + aliases, merged with Omarchy's defaults (XDG path, no `~/.gitconfig`) |
 | `bashmarks/` | `~/.local/bin/bashmarks.sh` | Directory bookmarks — `s name`, `g name`, `p name`, `d name`, `l` |
 | `bash/` | `~/.config/bash/aliases.sh` | Personal shell aliases (`p='pnpm'`, …) |
 | `chromium/` | `~/.config/chromium-flags.conf` | Omarchy's Wayland defaults + `--disable-pinch` (seeded from `.example`, gitignored — holds local OAuth secrets) |
-| `elephant/` | `~/.config/elephant/desktopapplications.toml` | Walker app launcher: rank by recent-use (`history`/`history_when_empty`) instead of alphabetical |
-| `hypr/` | `~/.config/hypr/{input,monitors,envs,bindings,windows}.conf` | Touchpad + GB keyboard, HiDPI scale, NVIDIA env vars, window rules (WoW fullscreen). `envs.conf` and `windows.conf` aren't in Omarchy's source list, so `install.sh` appends them |
+| `hypr/` | `~/.config/hypr/{input,monitors,bindings,windows}.lua` | Touchpad + GB keyboard, 3x HiDPI scale, app shortcuts, window rules (WoW fullscreen). Loaded after Omarchy's defaults, so only overrides live here. `windows.lua` isn't in Omarchy's load list, so `install.sh` appends it |
 | `omarchy/` | `~/.config/omarchy/branding/screensaver.txt` | Custom ASCII-art screensaver banner |
 | `starship/` | `~/.config/starship.toml` | Catppuccin Powerline preset |
 | `ssh/` | `~/.ssh/config` | 1Password SSH agent + ControlMaster multiplexing + named hosts |
-| `waybar/` | `~/.config/waybar/config.jsonc` | Top bar: show only occupied workspaces (no persistent 1-5 placeholders) |
 | `wallpapers/` | symlinked into every Omarchy theme | Personal wallpaper, joins the cycle for whichever theme is active |
 
 ## How it works
@@ -39,6 +37,8 @@ Each top-level folder (except `wallpapers/`, `hosts/`, `system/`, and `notes/`) 
 - installs stow via pacman if missing
 - sets perms on SSH files (`600` on `config`, `700` on `~/.ssh` and `~/.ssh/sockets/`) — git doesn't track those mode bits
 - appends a personal-additions block to Omarchy's `~/.bashrc` (sourcing bashmarks + aliases, plus `unalias g d` so bashmarks wins over Omarchy's `git`/`docker` aliases)
+- moves Omarchy's stock `hypr/*.lua` files aside so stow can link ours
+- sets the screensaver and lock timeouts in Omarchy's `shell.json`
 - fans the wallpaper out into every Omarchy theme's user-backgrounds folder
 
 ## Adding a new config
@@ -48,7 +48,7 @@ Each top-level folder (except `wallpapers/`, `hosts/`, `system/`, and `notes/`) 
 3. If the target already exists on disk (Omarchy ships defaults for most things), delete it before stowing — stow refuses to clobber real files.
 4. Re-run `./install.sh` and commit.
 
-When forking an Omarchy default, copy the current template (from `~/.local/share/omarchy/config/<app>/`) into your stow package first, then layer your changes on top.
+When forking an Omarchy default, copy the current template (from `/usr/share/omarchy/config/<app>/`) into your stow package first, then layer your changes on top.
 
 ## System config (needs root)
 

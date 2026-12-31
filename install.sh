@@ -30,37 +30,49 @@ if [[ ! -f "$CHROMIUM_FLAGS" ]]; then
     cp "$CHROMIUM_FLAGS.example" "$CHROMIUM_FLAGS"
 fi
 
-stow --target="$HOME" --restow applications git bashmarks bash chromium elephant hypr omarchy starship ssh waybar
+# Omarchy ships real files where these packages link, and stow refuses to
+# replace them. Move them aside once; symlinks from an earlier run are kept.
+for file in bindings input monitors; do
+    target="$HOME/.config/hypr/$file.lua"
+    if [[ -f "$target" && ! -L "$target" ]]; then
+        mv "$target" "$target.bak.$(date +%s)"
+    fi
+done
+
+stow --target="$HOME" --restow applications git bashmarks bash chromium hypr omarchy starship ssh
 
 if ! grep -qF "$BASHRC_MARKER" "$HOME/.bashrc"; then
     echo "[install] adding personal-additions block to ~/.bashrc"
     printf '\n%s\n' "$BASHRC_BLOCK" >> "$HOME/.bashrc"
 fi
 
-# ~/.config/hypr/hyprland.conf is Omarchy's own file, not a stow package, and it
-# only sources a fixed list of personal configs. Append our extras idempotently
-# so they survive a fresh install.
-HYPRLAND_CONF="$HOME/.config/hypr/hyprland.conf"
-if [[ -f "$HYPRLAND_CONF" ]]; then
-    for conf in envs.conf windows.conf; do
-        line="source = ~/.config/hypr/$conf"
-        if ! grep -qF "$line" "$HYPRLAND_CONF"; then
-            echo "[install] sourcing $conf from hyprland.conf"
-            printf '\n%s\n' "$line" >> "$HYPRLAND_CONF"
-        fi
-    done
+# ~/.config/hypr/hyprland.lua is Omarchy's own file, not a stow package, and it
+# only loads a fixed list of personal modules. Append ours idempotently so it
+# survives a fresh install or `omarchy refresh hyprland`.
+HYPRLAND_LUA="$HOME/.config/hypr/hyprland.lua"
+WINDOWS_LINE='require("hypr.windows")'
+if [[ -f "$HYPRLAND_LUA" ]] && ! grep -qxF "$WINDOWS_LINE" "$HYPRLAND_LUA"; then
+    echo "[install] loading windows.lua from hyprland.lua"
+    printf '\n%s\n' "$WINDOWS_LINE" >> "$HYPRLAND_LUA"
+fi
+
+# Screensaver after 10 minutes, lock after 20 (seconds since idle began). The
+# Omarchy shell rewrites shell.json itself, so set the keys rather than stow it.
+SHELL_JSON="$HOME/.config/omarchy/shell.json"
+if [[ -f "$SHELL_JSON" ]]; then
+    if updated="$(jq '.idle.screensaver = 600 | .idle.lock = 1200' "$SHELL_JSON")"; then
+        printf '%s\n' "$updated" > "$SHELL_JSON"
+    fi
 fi
 
 # Symlink vendored wallpapers into each Omarchy theme's user-backgrounds folder
-# (display name matches `omarchy theme list` — dir name title-cased with spaces).
+# (named after the theme's directory, e.g. tokyo-night).
 WALLPAPER_SRC="$DOTFILES_DIR/wallpapers/legacy-mountains.png"
 if [[ -f "$WALLPAPER_SRC" ]]; then
     echo "[install] installing wallpapers into Omarchy theme background folders"
     shopt -s nullglob
-    for theme_dir in "$HOME/.local/share/omarchy/themes"/*/ "$HOME/.config/omarchy/themes"/*/; do
-        dir_name="$(basename "$theme_dir")"
-        display_name="$(echo "$dir_name" | sed -E 's/(^|-)([a-z])/\1\u\2/g; s/-/ /g')"
-        target_dir="$HOME/.config/omarchy/backgrounds/$display_name"
+    for theme_dir in /usr/share/omarchy/themes/*/ "$HOME/.config/omarchy/themes"/*/; do
+        target_dir="$HOME/.config/omarchy/backgrounds/$(basename "$theme_dir")"
         mkdir -p "$target_dir"
         ln -nsf "$WALLPAPER_SRC" "$target_dir/$(basename "$WALLPAPER_SRC")"
     done
